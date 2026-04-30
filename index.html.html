@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CleanLoo - Mumbai Prototype V7</title>
+  <style>
+    :root{
+      --navy:#0f172a;--teal:#0f766e;--green:#16a34a;--yellow:#eab308;--red:#ef4444;--blue:#2563eb;
+      --slate-50:#f8fafc;--slate-100:#f1f5f9;--slate-200:#e2e8f0;--slate-300:#cbd5e1;
+      --slate-500:#64748b;--slate-600:#475569;--slate-700:#334155;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f8fafc;color:var(--navy)}
+    button,input,select,textarea{font-family:inherit}
+    h1,h2,h3,p{margin:0}
+    .container{max-width:1180px;margin:0 auto;padding:18px 14px 96px}
+    .header{background:#fff;border:1px solid var(--slate-200);border-radius:28px;padding:18px;box-shadow:0 12px 30px rgba(15,23,42,.06);display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:16px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+    h1{font-size:28px;font-weight:900;letter-spacing:-.04em}
+    .badge{display:inline-block;border-radius:999px;background:#ccfbf1;color:#115e59;font-size:11px;font-weight:900;padding:5px 10px;margin-left:6px}
+    .subtitle{font-size:14px;color:var(--slate-500);margin-top:4px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;min-width:420px}
+    .stat{border:1px solid var(--slate-200);background:var(--slate-50);border-radius:18px;padding:10px;text-align:center;font-size:12px;color:var(--slate-500)}
+    .stat b{display:block;color:var(--navy);font-size:18px;margin-bottom:3px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+    .tab,.bottom-tabs button{border:1px solid var(--slate-200);background:#fff;color:var(--slate-600);border-radius:16px;padding:11px 14px;font-weight:900;cursor:pointer;font-size:13px}
+    .tab.active,.bottom-tabs button.active{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;border-color:transparent}
+    .grid{display:grid;grid-template-columns:1.2fr .85fr;gap:16px}
+    .section{display:none}.section.active{display:block}
+    .panel,.card{background:#fff;border:1px solid var(--slate-200);border-radius:28px;padding:18px;box-shadow:0 12px 30px rgba(15,23,42,.06)}
+    .controls{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:14px}
+    .search{height:50px;border:1px solid var(--slate-200);border-radius:18px;padding:0 16px;outline:none;font-size:14px}
+    .filter-row{display:flex;gap:8px;overflow-x:auto}
+    .filter-btn{height:50px;border:1px solid var(--slate-200);background:#fff;border-radius:18px;padding:0 14px;white-space:nowrap;font-weight:900;color:var(--slate-600);cursor:pointer}
+    .filter-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .map{height:300px;border:1px solid var(--slate-200);border-radius:28px;position:relative;overflow:hidden;background:linear-gradient(135deg,#f1f5f9,#fff,#ecfeff);box-shadow:inset 0 8px 20px rgba(15,23,42,.05);margin-bottom:14px}
+    .map:before{content:"";position:absolute;inset:0;opacity:.4;background-image:linear-gradient(#cbd5e1 1px,transparent 1px),linear-gradient(90deg,#cbd5e1 1px,transparent 1px);background-size:34px 34px}
+    .you{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:var(--blue);color:#fff;border-radius:999px;padding:9px 12px;font-size:12px;font-weight:900}
+    .marker{position:absolute;transform:translate(-50%,-50%);z-index:4;border:0;color:#fff;border-radius:999px;padding:8px 11px;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(15,23,42,.18)}
+    .marker.selected{outline:4px solid rgba(15,23,42,.18)}
+    .map-note{position:absolute;z-index:5;left:14px;bottom:14px;background:rgba(255,255,255,.95);border-radius:18px;padding:8px 10px;font-size:12px;color:var(--slate-600)}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .card-btn{border:0;background:transparent;padding:0;text-align:left;cursor:pointer}
+    .card.selected{border-color:var(--teal);box-shadow:0 0 0 3px rgba(20,184,166,.12),0 12px 30px rgba(15,23,42,.08)}
+    .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .title{font-size:16px;font-weight:900;margin-bottom:5px}
+    .meta{font-size:12px;color:var(--slate-500);line-height:1.45}
+    .rating-pill{background:var(--navy);color:#fff;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:900;white-space:nowrap}
+    .mini-badges,.tag-row,.tag-buttons,.quick-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .mini,.tag{border-radius:999px;padding:6px 9px;font-size:11px;font-weight:800}
+    .mini.open{background:#dcfce7;color:#166534}.mini.closed{background:#fee2e2;color:#991b1b}.mini.info{background:#ecfeff;color:#155e75}.mini.warn{background:#fef9c3;color:#854d0e}
+    .tag{background:var(--slate-100);color:var(--slate-700)}
+    .info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+    .info-box{border:1px solid var(--slate-200);background:var(--slate-50);border-radius:16px;padding:10px;font-size:12px;color:var(--slate-600)}
+    .info-box b{color:var(--navy)}
+    .section-header{margin-bottom:14px}.section-header h2{font-size:22px;font-weight:900}.section-header p{margin-top:5px;font-size:13px;color:var(--slate-500)}
+    .hero-metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+    .metric-big{border-radius:22px;padding:16px;color:#fff;background:linear-gradient(135deg,var(--navy),var(--teal))}
+    .metric-big.light{background:linear-gradient(135deg,#ecfeff,#f0fdf4);color:var(--teal);border:1px solid #a7f3d0}
+    .metric-big .label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:900;opacity:.78}
+    .metric-big .value{font-size:36px;font-weight:900;margin-top:8px}
+    .metric-big .sub{font-size:13px;margin-top:4px;line-height:1.35}
+    .trust-explain{border:1px solid #99f6e4;background:#f0fdfa;color:#115e59;border-radius:18px;padding:12px;margin-bottom:14px;font-size:13px;line-height:1.45}
+    .trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+    .trust-box{border:1px solid var(--slate-200);border-radius:16px;background:var(--slate-50);padding:10px;font-size:12px;color:var(--slate-600)}
+    .trust-box b{display:block;color:var(--navy);margin-bottom:4px}
+    .ratings{display:flex;flex-direction:column;gap:12px}.rating-line{display:flex;justify-content:space-between;font-size:12px;color:var(--slate-600);font-weight:700;margin-bottom:5px}
+    .bar{height:8px;border-radius:999px;background:var(--slate-100);overflow:hidden}.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--navy))}
+    .note{margin-top:14px;background:var(--slate-50);border:1px solid var(--slate-200);border-radius:18px;padding:14px;font-size:14px;line-height:1.5;color:var(--slate-600)}
+    .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+    .btn,.btn-outline{border-radius:18px;padding:13px 14px;font-size:13px;font-weight:900;cursor:pointer}
+    .btn{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;border:0}.btn-outline{background:#fff;color:var(--slate-700);border:1px solid var(--slate-200)}
+    .form{display:flex;flex-direction:column;gap:10px}.field,.select,.textarea{width:100%;border:1px solid var(--slate-200);border-radius:18px;padding:13px 14px;font-size:14px;outline:none;background:#fff}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tag-btn,.rate-pill,.quick-tag{border-radius:999px;border:1px solid var(--slate-200);background:#fff;color:var(--slate-600);padding:8px 10px;font-size:12px;font-weight:900;cursor:pointer}
+    .tag-btn.active,.rate-pill.active{background:var(--navy);border-color:var(--navy);color:#fff}.quick-tag.active{background:#ccfbf1;color:#115e59;border-color:#99f6e4}
+    .review-card,.list-item{border:1px solid var(--slate-200);border-radius:20px;padding:14px;background:var(--slate-50);margin-bottom:10px}
+    .review-title{font-size:14px;font-weight:900;margin-bottom:8px}
+    .bottom-sheet-overlay{display:none;position:fixed;inset:0;background:rgba(2,6,23,.65);z-index:80}
+    .bottom-sheet-overlay.active{display:block}
+    .bottom-sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%) translateY(105%);width:min(680px,100%);max-height:88vh;overflow:auto;background:transparent;z-index:90;transition:transform .24s ease-out;padding:0 10px 10px}
+    .bottom-sheet-overlay.active .bottom-sheet{transform:translateX(-50%) translateY(0)}
+    .sheet-handle{width:50px;height:5px;background:var(--slate-300);border-radius:999px;margin:0 auto 10px}
+    .sheet-close{position:absolute;right:24px;top:18px;width:38px;height:38px;border-radius:999px;border:1px solid var(--slate-200);background:#fff;font-size:22px;font-weight:900;z-index:2}
+    @media(min-width:961px){.bottom-sheet{top:50%;bottom:auto;transform:translateX(-50%) translateY(-45%) scale(.98);padding:0}.bottom-sheet-overlay.active .bottom-sheet{transform:translateX(-50%) translateY(-50%) scale(1)}.sheet-handle{display:none}}
+    .intro{position:fixed;inset:0;background:rgba(2,6,23,.72);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+    .intro-box{width:100%;max-width:560px;background:#fff;border-radius:30px;padding:24px;box-shadow:0 30px 80px rgba(2,6,23,.35)}
+    .intro-box h1{margin-top:18px;font-size:34px}.intro-label{margin-top:4px;color:var(--teal);font-size:14px;font-weight:900}.intro-box p{margin-top:12px;font-size:14px;line-height:1.55;color:var(--slate-600)}
+    .tip{margin-top:16px;background:#ecfeff;border:1px solid #a5f3fc;color:#155e75;border-radius:18px;padding:14px;font-size:14px;line-height:1.45}
+    .bottom-tabs{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:70;background:rgba(255,255,255,.97);border:1px solid var(--slate-200);border-radius:22px;padding:8px;box-shadow:0 16px 40px rgba(15,23,42,.16)}
+    .bottom-tabs button{flex:1;padding:10px 5px;font-size:12px}
+    @media(max-width:960px){.header{flex-direction:column;align-items:stretch}.stats{min-width:0;grid-template-columns:repeat(2,1fr)}.tabs{display:none}.grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.right-col{display:block}.desktop-only{display:none}.bottom-tabs{display:flex;gap:5px}.hero-metrics{grid-template-columns:1fr}.trust-strip{grid-template-columns:repeat(2,1fr)}.actions{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div id="intro" class="intro">
+    <div class="intro-box">
+      <div class="logo">🚻</div>
+      <h1>CleanLoo</h1>
+      <div class="intro-label">Mumbai Prototype V7</div>
+      <p>Public toilets in India are hard to trust. CleanLoo helps you find nearby toilets rated by real users for cleanliness, water, safety, smell, and access.</p>
+      <div class="tip">Tap any toilet card or marker. Details now open as a mobile-friendly bottom sheet.</div>
+      <button class="btn" style="width:100%;margin-top:18px;padding:15px" onclick="closeIntro()">Try CleanLoo</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">🚻</div>
+        <div>
+          <div><h1 style="display:inline">CleanLoo</h1><span class="badge">Mumbai Prototype V7</span></div>
+          <p class="subtitle">Find toilets you can trust — rated by real users.</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="statToilets">5</b>Demo toilets</div>
+        <div class="stat"><b id="statReviews">338</b>Mock reviews</div>
+        <div class="stat"><b>4.2</b>Avg trust</div>
+        <div class="stat"><b>Fresh</b>Recency focus</div>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button id="topMap" class="tab active" onclick="setTab('map')">Map</button>
+      <button id="topAdd" class="tab" onclick="setTab('add')">Add Toilet</button>
+      <button id="topRate" class="tab" onclick="setTab('rate')">Rate Toilet</button>
+      <button id="topReport" class="tab" onclick="setTab('report')">Report Issue</button>
+      <button id="topProfile" class="tab" onclick="setTab('profile')">Profile</button>
+    </div>
+
+    <div class="grid">
+      <main id="mapSection" class="section active">
+        <div class="controls">
+          <input id="searchInput" class="search" placeholder="Search area, landmark, station, mall..." oninput="renderAll()"/>
+          <div id="filterRow" class="filter-row"></div>
+        </div>
+        <div id="map" class="map"></div>
+        <div id="cards" class="cards"></div>
+      </main>
+      <aside class="right-col">
+        <section id="detailSection" class="section active"></section>
+        <section id="addSection" class="section"></section>
+        <section id="rateSection" class="section"></section>
+        <section id="reportSection" class="section"></section>
+        <section id="profileSection" class="section"></section>
+      </aside>
+    </div>
+  </div>
+
+  <div id="sheetOverlay" class="bottom-sheet-overlay" onclick="closeSheetFromBackdrop(event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <button class="sheet-close" onclick="closeSheet()">×</button>
+      <div id="sheetContent"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-tabs">
+    <button id="botMap" class="active" onclick="setTab('map')">Map</button>
+    <button id="botAdd" onclick="setTab('add')">Add</button>
+    <button id="botRate" onclick="setTab('rate')">Rate</button>
+    <button id="botReport" onclick="setTab('report')">Report</button>
+    <button id="botProfile" onclick="setTab('profile')">Profile</button>
+  </nav>
+
+<script>
+const toilets=[
+{id:1,name:"Public Toilet near Kala Ghoda Parking",area:"Kala Ghoda",type:"Public Toilet",distanceKm:0.8,price:10,openNow:true,lastVerified:"Today",fresh:true,reviews:118,status:"Verified",tags:["Water","Soap","Sanitizer","Women","Men","Paid","Western","UPI","Accessible","Sanitary disposal"],notes:"One of the better options in the area. Usually cleaner than expected for a public facility.",ratings:{cleanliness:4.6,functionality:4.3,safety:4.4,odour:4.1,value:4.3},x:54,y:48},
+{id:2,name:"Churchgate Station - East Exit Toilet",area:"Churchgate",type:"Railway Station",distanceKm:0.3,price:5,openNow:true,lastVerified:"2 hours ago",fresh:true,reviews:64,status:"Verified",tags:["Water","Women","Men","Paid","Indian","UPI"],notes:"Good in a pinch. Water is usually available. Soap is inconsistent.",ratings:{cleanliness:4.1,functionality:4.0,safety:3.8,odour:3.4,value:4.2},x:72,y:32},
+{id:3,name:"HP Petrol Pump Restroom, Nariman Point",area:"Nariman Point",type:"Petrol Pump",distanceKm:1.6,price:0,openNow:true,lastVerified:"Yesterday",fresh:true,reviews:79,status:"Verified",tags:["Water","Soap","Sanitizer","Women","Men","Free","Western","Accessible","Sanitary pads","Sanitary disposal"],notes:"Reliable option. Often cleaner than nearby public toilets.",ratings:{cleanliness:4.3,functionality:4.5,safety:4.6,odour:4.2,value:4.7},x:75,y:75},
+{id:4,name:"Marine Drive Promenade Public Toilet",area:"Marine Drive",type:"Public Toilet",distanceKm:1.1,price:0,openNow:false,lastVerified:"5 days ago",fresh:false,reviews:41,status:"Needs review",tags:["Water","Women","Men","Free","Indian"],notes:"Useful but can be crowded. Recency is weak here, so the information needs updating.",ratings:{cleanliness:3.2,functionality:3.6,safety:3.8,odour:2.9,value:4.0},x:35,y:70},
+{id:5,name:"CST Subway Toilet - North Exit",area:"CST / Fort",type:"Public Toilet",distanceKm:1.9,price:5,openNow:true,lastVerified:"3 weeks ago",fresh:false,reviews:36,status:"Flagged",tags:["Paid","Men","Women","Avoid"],notes:"Only use if urgent. Ratings suggest poor cleanliness and outdated information.",ratings:{cleanliness:2.4,functionality:3.0,safety:2.8,odour:1.8,value:2.6},x:22,y:40}
+];
+const filterOptions=["All","Open","Women","Clean 4+","Free","Accessible","Fresh"];
+const ratingLabels={cleanliness:"Cleanliness",functionality:"Water & Functioning",safety:"Safety & Privacy",odour:"Smell / Odour",value:"Value & Access"};
+const tagOptions=["Water","Soap","Sanitizer","Women","Men","Free","Paid","Western","Indian","Accessible","Baby","UPI","Open 24h","Out of order","Sanitary pads","Sanitary disposal","Photo added"];
+const reportOptions=["Closed","Out of order","No water","Dirty","Bad smell","Unsafe","Wrong location","No women’s toilet","No sanitary pad disposal","Sanitary pads not available","Price incorrect","Inappropriate photo/review"];
+let selectedId=1,activeFilter="All",activeTab="map",addTags=["Water","Women","Men","Paid"],reviewTags=[],selectedReports=[];
+let reviewValues={cleanliness:4,functionality:4,safety:4,odour:4,value:4};
+
+function closeIntro(){document.getElementById("intro").style.display="none"}
+function selectedToilet(){return toilets.find(t=>t.id===selectedId)||toilets[0]}
+function overallRating(t){return Object.values(t.ratings).reduce((a,b)=>a+b,0)/5}
+function trustScore(t){let s=overallRating(t);if(t.status==="Verified")s+=.25;if(t.status==="Flagged")s-=.7;if(t.fresh)s+=.25;if(t.reviews>75)s+=.15;return Math.max(1,Math.min(5,s))}
+function color(r){return r>=4?"var(--green)":r>=3?"var(--yellow)":"var(--red)"}
+function statusBadge(s){return s==="Verified"?'<span class="badge" style="background:#dcfce7;color:#166534;margin-left:0">Verified</span>':s==="Flagged"?'<span class="badge" style="background:#fee2e2;color:#991b1b;margin-left:0">Flagged</span>':'<span class="badge" style="background:#fef9c3;color:#854d0e;margin-left:0">Needs review</span>'}
+function filtered(){const q=document.getElementById("searchInput").value.toLowerCase();return toilets.filter(t=>{const text=(t.name+" "+t.area+" "+t.type).toLowerCase();return text.includes(q)&&(activeFilter==="All"||(activeFilter==="Open"&&t.openNow)||(activeFilter==="Women"&&t.tags.includes("Women"))||(activeFilter==="Free"&&t.price===0)||(activeFilter==="Clean 4+"&&overallRating(t)>=4)||(activeFilter==="Accessible"&&t.tags.includes("Accessible"))||(activeFilter==="Fresh"&&t.fresh))}).sort((a,b)=>trustScore(b)-trustScore(a))}
+function renderFilters(){document.getElementById("filterRow").innerHTML=filterOptions.map(f=>`<button class="filter-btn ${activeFilter===f?'active':''}" onclick="activeFilter='${f}';renderAll()">${f}</button>`).join("")}
+function renderMap(list){document.getElementById("map").innerHTML=`<div class="you">📍 You</div><div class="map-note">Tap any toilet to open details. Real Google Maps / Mapbox comes later.</div>`+list.map(t=>`<button class="marker ${selectedId===t.id?'selected':''}" onclick="pickToilet(${t.id})" style="left:${t.x}%;top:${t.y}%;background:${color(trustScore(t))}">🚻 ${trustScore(t).toFixed(1)}</button>`).join("")}
+function renderCards(list){document.getElementById("cards").innerHTML=list.map(t=>`<button class="card-btn" onclick="pickToilet(${t.id})"><div class="card ${selectedId===t.id?'selected':''}"><div class="row"><div><div class="title">${t.name}</div><div class="meta">${t.area} • ${t.distanceKm} km • ${t.type}</div></div><div class="rating-pill">Trust ${trustScore(t).toFixed(1)}</div></div><div style="margin-top:8px">${statusBadge(t.status)}</div><div class="mini-badges"><span class="mini ${t.openNow?'open':'closed'}">${t.openNow?'Open now':'Closed'}</span>${t.tags.includes("Women")?'<span class="mini info">Women-friendly</span>':''}${t.tags.includes("Water")?'<span class="mini info">Water</span>':''}${t.tags.includes("Sanitizer")?'<span class="mini info">Sanitizer</span>':''}${t.tags.includes("Accessible")?'<span class="mini info">Accessible</span>':''}${t.tags.includes("Sanitary pads")?'<span class="mini info">Sanitary pads</span>':''}${t.tags.includes("Sanitary disposal")?'<span class="mini info">Disposal</span>':''}<span class="mini ${t.fresh?'open':'warn'}">${t.fresh?'Fresh rating':'Older rating'}</span></div><div class="info-grid"><div class="info-box"><b>Price</b><br>${t.price===0?'Free':'₹'+t.price}</div><div class="info-box"><b>Reviews</b><br>${t.reviews}</div><div class="info-box"><b>Cleanliness</b><br>${t.ratings.cleanliness.toFixed(1)} / 5</div></div><div class="tag-row">${t.tags.slice(0,7).map(tag=>`<span class="tag">${tag}</span>`).join("")}</div></div></button>`).join("")}
+function detailHtml(t){return `<div class="panel"><div class="section-header" style="padding-right:42px"><h2>${t.name}</h2><p>${t.area} • ${t.distanceKm} km away • ${t.type}</p></div><div class="hero-metrics"><div class="metric-big"><div class="label">Trust score</div><div class="value">${trustScore(t).toFixed(1)}</div><div class="sub">Based on rating, freshness, reports, and review count</div></div><div class="metric-big light"><div class="label">Access</div><div class="value">${t.price===0?'Free':'₹'+t.price}</div><div class="sub">${t.openNow?'Open now':'Currently closed'}</div></div></div><div class="trust-explain"><b>Trust Score:</b> combines user ratings, number of reviews, recent verification, and flagged reports.</div><div class="trust-strip"><div class="trust-box"><b>Status</b>${t.tags.includes("Out of order")?"Out of order":t.status}</div><div class="trust-box"><b>Women-friendly</b>${t.tags.includes("Women")?'Yes':'Unknown'}</div><div class="trust-box"><b>Water</b>${t.tags.includes("Water")?'Available':'Unknown'}</div><div class="trust-box"><b>Sanitary pads</b>${t.tags.includes("Sanitary pads")?'Available':'Unknown'}</div><div class="trust-box"><b>Disposal</b>${t.tags.includes("Sanitary disposal")?'Available':'Unknown'}</div><div class="trust-box"><b>Last verified</b>${t.lastVerified}</div></div><div class="ratings">${Object.entries(t.ratings).map(([k,v])=>`<div><div class="rating-line"><span>${ratingLabels[k]}</span><b>${v.toFixed(1)}</b></div><div class="bar"><div class="bar-fill" style="width:${v/5*100}%"></div></div></div>`).join("")}</div><div class="tag-row">${t.tags.map(tag=>`<span class="tag">${tag}</span>`).join("")}</div><div class="note"><b style="color:var(--navy)">User note</b><br>${t.notes}</div><div class="actions"><button class="btn" onclick="getDirections()">Get directions</button><button class="btn-outline" onclick="openReviewForSelected();closeSheet()">Rate</button><button class="btn-outline" onclick="setTab('report');closeSheet()">Report</button></div></div>`}
+function renderDetail(){document.getElementById("detailSection").innerHTML=detailHtml(selectedToilet())}
+function openSheet(){document.getElementById("sheetContent").innerHTML=detailHtml(selectedToilet());document.getElementById("sheetOverlay").classList.add("active");document.body.style.overflow="hidden"}
+function closeSheet(){document.getElementById("sheetOverlay").classList.remove("active");document.body.style.overflow=""}
+function closeSheetFromBackdrop(e){if(e.target.id==="sheetOverlay")closeSheet()}
+function pickToilet(id){selectedId=id;if(activeTab!=="map")setTab("map");else renderAll();setTimeout(openSheet,0)}
+function getDirections(){alert("Prototype only: this opens Google Maps directions in the real app.")}
+function renderAdd(){document.getElementById("addSection").innerHTML=`<div class="panel"><div class="section-header"><h2>Add a toilet</h2><p>Adds a temporary mock listing.</p></div><div class="form"><input id="addName" class="field" placeholder="Toilet name or landmark"/><input id="addArea" class="field" placeholder="Area / locality"/><div class="two"><select id="addType" class="select"><option>Public Toilet</option><option>Railway Station</option><option>Metro Station</option><option>Petrol Pump</option><option>Mall</option><option>Restaurant / Cafe</option></select><input id="addPrice" class="field" value="10" placeholder="Price ₹"/></div><div class="tag-buttons">${tagOptions.map(tag=>`<button class="tag-btn ${addTags.includes(tag)?'active':''}" onclick="toggleAddTag('${tag}')">${tag}</button>`).join("")}</div><div class="note" style="margin-top:0"><b style="color:var(--navy)">Photo upload placeholder</b><br>Real app photos should require moderation before going public.</div><button class="btn" onclick="submitToilet()">Submit for review</button></div></div>`}
+function toggleAddTag(tag){addTags.includes(tag)?addTags=addTags.filter(t=>t!==tag):addTags.push(tag);renderAdd()}
+function submitToilet(){const name=document.getElementById("addName").value.trim(),area=document.getElementById("addArea").value.trim();if(!name||!area)return alert("Please add a name and area.");const item={id:Date.now(),name,area,type:document.getElementById("addType").value,price:Number(document.getElementById("addPrice").value||0),distanceKm:Number((Math.random()*2+.2).toFixed(1)),openNow:true,lastVerified:"Just added",fresh:true,reviews:1,status:"Needs review",tags:addTags.slice(),notes:"New user-submitted toilet. Waiting for more ratings and admin review.",ratings:{cleanliness:3.5,functionality:3.5,safety:3.5,odour:3.5,value:3.5},x:Math.floor(Math.random()*70)+15,y:Math.floor(Math.random()*70)+15};toilets.unshift(item);selectedId=item.id;setTab("map");renderAll();openSheet()}
+function renderRate(){const t=selectedToilet();document.getElementById("rateSection").innerHTML=`<div class="panel"><div class="section-header"><h2>Rate toilet</h2><p>Rate <b>${t.name}</b>. This should take less than 20 seconds.</p></div>${Object.entries(reviewValues).map(([k,val])=>`<div class="review-card"><div class="review-title">${ratingLabels[k]}</div>${[1,2,3,4,5].map(n=>`<button class="rate-pill ${val===n?'active':''}" onclick="setReviewValue('${k}',${n})">${n}</button>`).join("")}</div>`).join("")}<div class="review-card"><div class="review-title">Quick tags</div><div class="quick-tags">${["Water available","Soap available","Sanitizer available","Women-friendly","Sanitary pads available","Proper disposal available","Accessible","Out of order","Worth paying for","Avoid","Recently cleaned"].map(tag=>`<button class="quick-tag ${reviewTags.includes(tag)?'active':''}" onclick="toggleReviewTag('${tag}')">${tag}</button>`).join("")}</div></div><div class="review-card"><div class="review-title">Photo</div><button class="btn-outline" onclick="alert('Prototype only: photo upload placeholder.')">Add photo</button><p class="meta" style="margin-top:8px">Photos should be moderated before publishing.</p></div><textarea class="textarea" rows="4" placeholder="Optional note"></textarea><div class="actions"><button class="btn" onclick="submitReview()">Submit review</button><button class="btn-outline" onclick="setTab('map')">Back</button></div></div>`}
+function setReviewValue(k,v){reviewValues[k]=v;renderRate()}
+function toggleReviewTag(tag){reviewTags.includes(tag)?reviewTags=reviewTags.filter(t=>t!==tag):reviewTags.push(tag);renderRate()}
+function submitReview(){const t=selectedToilet(),old=t.reviews;Object.keys(t.ratings).forEach(k=>t.ratings[k]=(t.ratings[k]*old+reviewValues[k])/(old+1));t.reviews++;t.lastVerified="Just now";t.fresh=true;[["Water available","Water"],["Soap available","Soap"],["Sanitizer available","Sanitizer"],["Women-friendly","Women"],["Sanitary pads available","Sanitary pads"],["Proper disposal available","Sanitary disposal"],["Accessible","Accessible"],["Out of order","Out of order"]].forEach(([a,b])=>{if(reviewTags.includes(a)&&!t.tags.includes(b))t.tags.push(b)});if(reviewTags.includes("Out of order"))t.status="Needs review";reviewTags=[];alert("Prototype only: review added.");setTab("map");renderAll();openSheet()}
+function renderReport(){const t=selectedToilet();document.getElementById("reportSection").innerHTML=`<div class="panel"><div class="section-header"><h2>Report issue</h2><p>Report a problem with <b>${t.name}</b>.</p></div>${reportOptions.map(opt=>`<button class="list-item" style="text-align:left;width:100%;cursor:pointer;${selectedReports.includes(opt)?'border-color:var(--teal);background:#f0fdfa':''}" onclick="toggleReport('${opt}')"><b>${selectedReports.includes(opt)?'✓ ':''}${opt}</b></button>`).join("")}<textarea class="textarea" rows="4" placeholder="Optional details"></textarea><div class="actions"><button class="btn" onclick="submitReport()">Submit</button><button class="btn-outline" onclick="setTab('map')">Cancel</button></div></div>`}
+function toggleReport(opt){selectedReports.includes(opt)?selectedReports=selectedReports.filter(o=>o!==opt):selectedReports.push(opt);renderReport()}
+function submitReport(){if(!selectedReports.length)return alert("Please select at least one issue.");const t=selectedToilet();t.status="Needs review";t.fresh=false;if(selectedReports.includes("Out of order")&&!t.tags.includes("Out of order"))t.tags.push("Out of order");selectedReports=[];alert("Prototype only: issue reported.");setTab("map");renderAll();openSheet()}
+function renderProfile(){document.getElementById("profileSection").innerHTML=`<div class="panel"><div class="section-header"><h2>Profile</h2><p>Placeholder profile screen.</p></div><div class="list-item"><b>Prototype user</b><br><span class="meta">No sign-in yet. MVP can use phone OTP or Google login.</span></div><div class="list-item"><b>CleanLoo promise</b><br><span class="meta">Not just nearest toilet — nearest toilet you can trust right now.</span></div></div>`}
+function openReviewForSelected(){setTab("rate");renderRate()}
+function setTab(tab){activeTab=tab;["map","add","rate","report","profile"].forEach(n=>{let top=document.getElementById("top"+n[0].toUpperCase()+n.slice(1));if(top)top.classList.toggle("active",n===tab);let bot=document.getElementById("bot"+n[0].toUpperCase()+n.slice(1));if(bot)bot.classList.toggle("active",n===tab)});document.getElementById("mapSection").classList.toggle("active",tab==="map");document.getElementById("detailSection").classList.toggle("active",tab==="map");document.getElementById("addSection").classList.toggle("active",tab==="add");document.getElementById("rateSection").classList.toggle("active",tab==="rate");document.getElementById("reportSection").classList.toggle("active",tab==="report");document.getElementById("profileSection").classList.toggle("active",tab==="profile");renderAll()}
+function renderAll(){renderFilters();const list=filtered();renderMap(list);renderCards(list);renderDetail();renderAdd();renderRate();renderReport();renderProfile();document.getElementById("statToilets").textContent=toilets.length;document.getElementById("statReviews").textContent=toilets.reduce((s,t)=>s+t.reviews,0)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+renderAll();
+</script>
+</body>
+</html>
